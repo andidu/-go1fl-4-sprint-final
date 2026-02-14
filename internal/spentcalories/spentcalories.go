@@ -20,7 +20,9 @@ const (
 var IncorrectDataFormatError = errors.New("Incorrect data format")
 var NonPositiveStepsCountError = errors.New("Non positive steps count")
 var NonPositiveDurationError = errors.New("Non positive duration")
-var UnrecognizedActivitiesError = errors.New("Unrecognized activity")
+var NonPositiveWeightError = errors.New("Non positive weight")
+var NonPositiveHeightError = errors.New("Non positive height")
+var UnrecognizedActivitiesError = errors.New("Unrecognized activity (неизвестный тип тренировки)")
 var IncorrectDistanceError = errors.New("Incorrect distance")
 
 func parseTraining(data string) (int, string, time.Duration, error) {
@@ -79,7 +81,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 			return "", caloriesError
 		}
 		calories = c
-	case "Хотьба":
+	case "Ходьба":
 		dist = distance(steps, height)
 		speed = meanSpeed(steps, height, duration)
 		var c, caloriesError = WalkingSpentCalories(steps, weight, height, duration)
@@ -93,7 +95,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		return "", UnrecognizedActivitiesError
 	}
 
-	if dist == 0.0 {
+	if dist <= 0.0 {
 		return "", IncorrectDistanceError
 	}
 
@@ -101,19 +103,23 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		// This check is here for safekeeping: we should never need this check since parseTraining should return error if duration is < 0.
 		return "", NonPositiveDurationError
 	}
-	var splitData = strings.Split(data, ",")
-	if len(splitData) != 3 {
-		log.Println(IncorrectDataFormatError)
-		return "", IncorrectDataFormatError
-	}
-	var durationString = splitData[2]
+	var durationHoues = duration.Hours()
 
-	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %s ч.\nДистанция: %f км.\nСкорость: %f км/ч\nСожгли калорий: %f ", activity, durationString, dist, speed, calories), nil
+	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", activity, durationHoues, dist, speed, calories), nil
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	if duration.Nanoseconds() <= 0 {
 		return 0.0, NonPositiveDurationError
+	}
+	if steps <= 0 {
+		return 0.0, NonPositiveStepsCountError
+	}
+	if weight <= 0.0 {
+		return 0.0, NonPositiveWeightError
+	}
+	if height <= 0.0 {
+		return 0.0, NonPositiveHeightError
 	}
 
 	var speed = meanSpeed(steps, height, duration)
@@ -124,6 +130,15 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	if duration.Nanoseconds() <= 0 {
 		return 0.0, NonPositiveDurationError
+	}
+	if steps <= 0 {
+		return 0.0, NonPositiveStepsCountError
+	}
+	if weight <= 0.0 {
+		return 0.0, NonPositiveWeightError
+	}
+	if height <= 0.0 {
+		return 0.0, NonPositiveHeightError
 	}
 
 	var speed = meanSpeed(steps, height, duration)

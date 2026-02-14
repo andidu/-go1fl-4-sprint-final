@@ -3,6 +3,7 @@ package daysteps
 import (
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -36,9 +37,9 @@ func parsePackage(data string) (int, time.Duration, error) {
 		return 0, time.Duration(0), NonPositiveStepsCountError
 	}
 
-	var duration, durationSteps = time.ParseDuration(internalData[1])
-	if durationSteps != nil {
-		return 0, time.Duration(0), errorSteps
+	var duration, durationError = time.ParseDuration(internalData[1])
+	if durationError != nil {
+		return 0, time.Duration(0), durationError
 	}
 	if duration.Nanoseconds() <= 0 {
 		return 0, time.Duration(0), NonPositiveDurationError
@@ -51,17 +52,18 @@ func parsePackage(data string) (int, time.Duration, error) {
 func DayActionInfo(data string, weight, height float64) string {
 	var steps, duration, parsingError = parsePackage(data)
 	if parsingError != nil {
-		fmt.Println(parsingError)
+		log.Println(parsingError)
 		return ""
 	}
 	if steps <= 0 {
+		log.Println(NonPositiveStepsCountError)
 		return ""
 	}
 	var walkLengthKM = float64(steps) * stepLength / mInKm
 	var caloriesCount, caloriesCalculationError = spentcalories.WalkingSpentCalories(steps, weight, height, duration)
 	if caloriesCalculationError != nil {
-		fmt.Println(caloriesCalculationError)
+		log.Println(caloriesCalculationError)
 		return ""
 	}
-	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %f км.\nВы сожгли %f ккал.", steps, walkLengthKM, caloriesCount)
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", steps, walkLengthKM, caloriesCount)
 }
