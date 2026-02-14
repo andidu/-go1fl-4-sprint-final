@@ -2,9 +2,12 @@ package daysteps
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Yandex-Practicum/tracker/internal/spentcalories"
 )
 
 const (
@@ -44,6 +47,21 @@ func parsePackage(data string) (int, time.Duration, error) {
 	return steps, duration, nil
 }
 
+// Returns data containing steps count, walked distance and burned calories count.
 func DayActionInfo(data string, weight, height float64) string {
-	// TODO: реализовать функцию
+	var steps, duration, parsingError = parsePackage(data)
+	if parsingError != nil {
+		fmt.Println(parsingError)
+		return ""
+	}
+	if steps <= 0 {
+		return ""
+	}
+	var walkLengthKM = float64(steps) * stepLength / mInKm
+	var caloriesCount, caloriesCalculationError = spentcalories.WalkingSpentCalories(steps, weight, height, duration)
+	if caloriesCalculationError != nil {
+		fmt.Println(caloriesCalculationError)
+		return ""
+	}
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %f км.\nВы сожгли %f ккал.", steps, walkLengthKM, caloriesCount)
 }
