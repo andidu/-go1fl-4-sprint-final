@@ -25,6 +25,7 @@ var NonPositiveHeightError = errors.New("Non positive height")
 var UnrecognizedActivitiesError = errors.New("Unrecognized activity (неизвестный тип тренировки)")
 var IncorrectDistanceError = errors.New("Incorrect distance")
 
+// Parses provided data string into steps count, activity type and its duration.
 func parseTraining(data string) (int, string, time.Duration, error) {
 	var internalData = strings.Split(data, ",")
 	if len(internalData) != 3 {
@@ -62,6 +63,7 @@ func meanSpeed(steps int, height float64, duration time.Duration) float64 {
 	return distance / duration.Hours()
 }
 
+// Returns build string containing activity type, duration, distance and speed and burned calories count.
 func TrainingInfo(data string, weight, height float64) (string, error) {
 	var steps, activity, duration, error = parseTraining(data)
 	if error != nil {
@@ -108,6 +110,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", activity, durationHoues, dist, speed, calories), nil
 }
 
+// Returns burned calories count for running
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	if duration.Nanoseconds() <= 0 {
 		return 0.0, NonPositiveDurationError
@@ -127,6 +130,7 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 	return weight * speed * minutes / minInH, nil
 }
 
+// Returns burned calories count for walking
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	if duration.Nanoseconds() <= 0 {
 		return 0.0, NonPositiveDurationError
